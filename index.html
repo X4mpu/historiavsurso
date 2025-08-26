@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Aventura na Floresta - Batalha Visual</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+        h1 {
+            color: #4CAF50;
+            text-align: center;
+        }
+        .historia-texto {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        .opcoes {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .btn-opcao {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        .btn-opcao:hover {
+            background-color: #45a049;
+        }
+        .fim-de-jogo {
+            font-style: italic;
+            text-align: center;
+            color: #d9534f;
+            font-weight: bold;
+        }
+
+        /* Estilos da Batalha Visual */
+        #arena-batalha {
+            width: 300px;
+            height: 200px;
+            border: 2px solid #333;
+            background-color: #111;
+            margin: 20px auto;
+            position: relative;
+            overflow: hidden;
+        }
+        #coracao {
+            width: 15px;
+            height: 15px;
+            background-color: red;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+        }
+        #ataque-inimigo {
+            width: 20px;
+            height: 20px;
+            background-color: white;
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: none; /* Inicia escondido */
+        }
+        .batalha-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .hp-bar {
+            background-color: #ccc;
+            height: 20px;
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+            border: 1px solid #aaa;
+        }
+        .hp-fill {
+            background-color: #d9534f;
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>A Aventura na Floresta</h1>
+    
+    <div id="inicio" class="secao-historia">
+        <p class="historia-texto">Você se encontra no início de uma trilha misteriosa em uma floresta densa. O sol está se pondo e você precisa decidir o seu próximo passo.</p>
+        <div class="opcoes">
+            <button class="btn-opcao" onclick="mostrarSecao('trilha-clara')">Seguir a trilha clara à direita.</button>
+            <button class="btn-opcao" onclick="mostrarSecao('trilha-escura')">Entrar na trilha escura à esquerda.</button>
+        </div>
+    </div>
+
+    <div id="trilha-clara" class="secao-historia" style="display:none;">
+        <p class="historia-texto">Você segue a trilha clara. Depois de alguns minutos, você chega a um rio. A água parece refrescante.</p>
+        <div class="opcoes">
+            <button class="btn-opcao" onclick="mostrarSecao('beber-agua')">Beber um pouco de água.</button>
+            <button class="btn-opcao" onclick="mostrarSecao('atravessar-rio')">Tentar atravessar o rio.</button>
+        </div>
+    </div>
+
+    <div id="trilha-escura" class="secao-historia" style="display:none;">
+        <p class="historia-texto">A trilha escura te leva a uma caverna. Você ouve um som fraco vindo de dentro e se depara com um urso furioso!</p>
+        <div class="opcoes">
+            <button class="btn-opcao" onclick="iniciarBatalhaVisual()">Preparar-se para a Batalha!</button>
+        </div>
+    </div>
+
+    <div id="batalha-visual" class="secao-historia" style="display:none;">
+        <h2 class="batalha-info">Batalha contra o Urso Furioso!</h2>
+        <p>Sua Vida: <span id="player-hp-valor">100</span></p>
+        <div class="hp-bar"><div id="player-hp-fill" class="hp-fill" style="width: 100%;"></div></div>
+        
+        <p>Vida do Urso: <span id="enemy-hp-valor">100</span></p>
+        <div class="hp-bar"><div id="enemy-hp-fill" class="hp-fill" style="width: 100%;"></div></div>
+        
+        <div id="arena-batalha">
+            <div id="coracao"></div>
+            <div id="ataque-inimigo"></div>
+        </div>
+        
+        <p id="batalha-log" style="text-align: center; margin-top: 15px;"></p>
+
+        <div class="opcoes">
+            <button class="btn-opcao" onclick="atacarVisual()">Atacar</button>
+        </div>
+    </div>
+
+    <div id="beber-agua" class="secao-historia" style="display:none;">
+        <p class="historia-texto">Você bebe a água e sente suas energias renovadas. Você continua sua jornada e encontra o caminho de volta para casa. Parabéns, você venceu!</p>
+        <p class="fim-de-jogo">Fim de Jogo</p>
+    </div>
+
+    <div id="atravessar-rio" class="secao-historia" style="display:none;">
+        <p class="historia-texto">Ao tentar atravessar, você escorrega e é levado pela correnteza. A jornada termina aqui.</p>
+        <p class="fim-de-jogo">Fim de Jogo</p>
+    </div>
+
+    <div id="vitoria-batalha" class="secao-historia" style="display:none;">
+        <p class="historia-texto">Você derrota o Urso Furioso e encontra um baú de tesouro! Você continua sua jornada e encontra a saída da floresta.</p>
+        <p class="fim-de-jogo">Fim de Jogo</p>
+    </div>
+</div>
+
+<script>
+    let playerHP;
+    let enemyHP;
+    const playerDamage = 20;
+    const enemyDamage = 15;
+    let coracaoX = 140; // Posição X inicial do coração
+    let coracaoY = 90; // Posição Y inicial do coração
+    let ataqueX = 0;
+    let ataqueY = 0;
+    let gameLoop;
+
+    function mostrarSecao(id) {
+        var secoes = document.querySelectorAll('.secao-historia');
+        secoes.forEach(function(secao) {
+            secao.style.display = 'none';
+        });
+
+        var secaoDesejada = document.getElementById(id);
+        if (secaoDesejada) {
+            secaoDesejada.style.display = 'block';
+        }
+    }
+
+    function reiniciarJogo() {
+        alert("Você foi derrotado! Reiniciando o jogo...");
+        window.location.reload();
+    }
+    
+    function iniciarBatalhaVisual() {
+        playerHP = 100;
+        enemyHP = 100;
+        document.getElementById('batalha-log').innerText = "Use as setas para desviar!";
+        atualizarHP();
+        mostrarSecao('batalha-visual');
+        iniciarGameLoop();
+    }
+
+    function atualizarHP() {
+        document.getElementById('player-hp-valor').innerText = playerHP;
+        document.getElementById('enemy-hp-valor').innerText = enemyHP;
+
+        document.getElementById('player-hp-fill').style.width = (playerHP / 100) * 100 + '%';
+        document.getElementById('enemy-hp-fill').style.width = (enemyHP / 100) * 100 + '%';
+    }
+
+    // Lógica para mover o coração com as setas do teclado
+    document.addEventListener('keydown', (e) => {
+        const coracao = document.getElementById('coracao');
+        const arena = document.getElementById('arena-batalha');
+        const arenaRect = arena.getBoundingClientRect();
+        
+        const velocidade = 5;
+        const coracaoSize = 15;
+
+        switch(e.key) {
+            case 'ArrowUp':
+                coracaoY = Math.max(0, coracaoY - velocidade);
+                break;
+            case 'ArrowDown':
+                coracaoY = Math.min(arenaRect.height - coracaoSize, coracaoY + velocidade);
+                break;
+            case 'ArrowLeft':
+                coracaoX = Math.max(0, coracaoX - velocidade);
+                break;
+            case 'ArrowRight':
+                coracaoX = Math.min(arenaRect.width - coracaoSize, coracaoX + velocidade);
+                break;
+        }
+        coracao.style.left = coracaoX + 'px';
+        coracao.style.top = coracaoY + 'px';
+    });
+
+    // Função para o ataque inimigo
+    function iniciarAtaqueInimigo() {
+        const ataque = document.getElementById('ataque-inimigo');
+        const arena = document.getElementById('arena-batalha');
+        ataqueX = Math.floor(Math.random() * (arena.offsetWidth - 20));
+        ataqueY = 0;
+        ataque.style.left = ataqueX + 'px';
+        ataque.style.top = ataqueY + 'px';
+        ataque.style.display = 'block';
+    }
+
+    function moverAtaqueInimigo() {
+        const ataque = document.getElementById('ataque-inimigo');
+        const arena = document.getElementById('arena-batalha');
+        const velocidadeAtaque = 2;
+        
+        ataqueY += velocidadeAtaque;
+        ataque.style.top = ataqueY + 'px';
+
+        if (ataqueY > arena.offsetHeight) {
+            iniciarAtaqueInimigo();
+        }
+    }
+
+    // Função para checar colisão
+    function checarColisao() {
+        const coracao = document.getElementById('coracao');
+        const ataque = document.getElementById('ataque-inimigo');
+
+        const coracaoRect = coracao.getBoundingClientRect();
+        const ataqueRect = ataque.getBoundingClientRect();
+        
+        if (coracaoRect.left < ataqueRect.right &&
+            coracaoRect.right > ataqueRect.left &&
+            coracaoRect.top < ataqueRect.bottom &&
+            coracaoRect.bottom > ataqueRect.top) {
+            
+            playerHP -= 10; // Dano por colisão
+            atualizarHP();
+            document.getElementById('batalha-log').innerText = "Você foi atingido! (-10 HP)";
+            iniciarAtaqueInimigo(); // Reinicia o ataque
+            
+            if (playerHP <= 0) {
+                clearInterval(gameLoop);
+                reiniciarJogo();
+            }
+        }
+    }
+
+    // Loop do jogo
+    function iniciarGameLoop() {
+        iniciarAtaqueInimigo();
+        gameLoop = setInterval(() => {
+            moverAtaqueInimigo();
+            checarColisao();
+        }, 1000 / 60); // 60 FPS
+    }
+
+    // Ação de ataque do jogador
+    function atacarVisual() {
+        const dano = Math.floor(Math.random() * (playerDamage - 10 + 1)) + 10;
+        enemyHP -= dano;
+        atualizarHP();
+        document.getElementById('batalha-log').innerText = `Você ataca e causa ${dano} de dano!`;
+
+        if (enemyHP <= 0) {
+            enemyHP = 0;
+            atualizarHP();
+            document.getElementById('batalha-log').innerText = "Você derrotou o urso!";
+            clearInterval(gameLoop); // Para o loop do jogo
+            setTimeout(() => mostrarSecao('vitoria-batalha'), 2000);
+        }
+    }
+</script>
+
+</body>
+</html>
